@@ -18,6 +18,9 @@
     <ClInclude Include="models\Product.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="structers\hach table.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
