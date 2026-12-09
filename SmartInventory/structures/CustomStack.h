@@ -2,7 +2,7 @@
 #include <string>
 #include "../models/Product.h"
 
-// أنواع العمليات التي يدعمها نظام التراجع والإعادة (Undo / Redo)
+// (Redo) وا لإعادة (Undo) ميزة التراجع
 enum class ActionType {
     ADD,
     REMOVE,
@@ -10,9 +10,9 @@ enum class ActionType {
     UPDATE_DETAILS
 };
 
-// هيكل يمثل العملية الواحدة بكل تفاصيلها للرجوع إليها
+
 struct InventoryAction {
-    ActionType type;
+    ActionType type;        // ADD_PRODUCT, REMOVE_PRODUCT, UPDATE_PRODUCT
     Product previousState; // حالة المنتج قبل تنفيذ العملية
     Product newState;      // حالة المنتج بعد تنفيذ العملية
 
@@ -23,7 +23,7 @@ struct InventoryAction {
     }
 };
 
-// عقدة المكدس اليدوية (Stack Node)
+
 struct StackNode {
     InventoryAction action;
     StackNode* next;
@@ -39,7 +39,7 @@ private:
 public:
     CustomStack() : topNode(nullptr), stackSize(0) {}
 
-    // Destructor لتحرير الذاكرة بالكامل ومنع Memory Leaks
+    
     ~CustomStack() {
         clear();
     }
