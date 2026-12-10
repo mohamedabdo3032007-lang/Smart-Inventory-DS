@@ -1,27 +1,27 @@
 #pragma once
-#pragma once
 #include <string>
 #include <iostream>
 
-// هيكل يمثل سجل العملية الواحدة في المخزن
+using std::string;
+using std::cout;
+
 struct Transaction {
     int id;
-    std::string actionType; // "ADD", "REMOVE", "UPDATE_STOCK", "UPDATE_DETAILS", "UNDO", "REDO"
-    std::string sku;
-    std::string productName;
-    int quantityChange;     // موجب للزيادة، سالب للنقصان، أو 0 للتعديل العام
-    std::string details;
+    string actionType;
+    string sku;
+    string productName;
+    int quantityChange;
+    string details;
 
     Transaction() : id(0), quantityChange(0) {}
 
-    Transaction(int transId, const std::string& type, const std::string& prodSku,
-        const std::string& name, int qtyChange, const std::string& desc = "")
+    Transaction(int transId, const string& type, const string& prodSku,
+        const string& name, int qtyChange, const string& desc = "")
         : id(transId), actionType(type), sku(prodSku), productName(name),
         quantityChange(qtyChange), details(desc) {
     }
 };
 
-// عقدة القائمة المزدوجة اليدوية (Doubly Linked List Node)
 struct DListNode {
     Transaction data;
     DListNode* prev;
@@ -37,125 +37,116 @@ private:
     int listSize;
     int nextTransactionId;
 
+    // دالة داخلية لطباعة بيانات عقدة واحدة بدل تكرار الكود
+    void printSingle(const DListNode* node) const {
+        cout << "[#" << node->data.id << "] "
+            << node->data.actionType << " | SKU: " << node->data.sku
+            << " (" << node->data.productName << ") | Qty Change: "
+            << node->data.quantityChange;
+        if (!node->data.details.empty()) {
+            cout << " | " << node->data.details;
+        }
+        cout << "\n";
+    }
+
 public:
     DoublyLinkedList() : head(nullptr), tail(nullptr), listSize(0), nextTransactionId(1) {}
 
-    // Destructor لتحرير جميع العقد ومنع Memory Leaks
     ~DoublyLinkedList() {
         clear();
     }
 
-    // إضافة عملية جديدة في نهاية السجل (الأحدث دائماً في النهاية) - O(1)
-    void addTransaction(const std::string& actionType, const std::string& sku,
-        const std::string& productName, int quantityChange,
-        const std::string& details = "") {
-        Transaction t(nextTransactionId++, actionType, sku, productName, quantityChange, details);
-        DListNode* newNode = new DListNode(t);
+    // إضافة عملية جديدة في الآخر مباشرة باستخدام مؤشر tail - O(1)
+    void addTransaction(const string& actionType, const string& sku,
+        const string& productName, int quantityChange,
+        const string& details = "") {
+
+        Transaction tx(nextTransactionId++, actionType, sku, productName, quantityChange, details);
+        DListNode* node = new DListNode(tx);
 
         if (isEmpty()) {
-            head = tail = newNode;
+            head = tail = node;
         }
         else {
-            tail->next = newNode;
-            newNode->prev = tail;
-            tail = newNode;
+            // ربط العقدة الجديدة في الاتجاهين وتحديث الـ tail
+            tail->next = node;
+            node->prev = tail;
+            tail = node;
         }
         listSize++;
     }
 
-    // عرض السجل بالترتيب الزمني (من الأقدم للأحدث) - O(n)
+    // المرور من البداية للنهاية (الأقدم للأحدث)
     void printForward() const {
         if (isEmpty()) {
-            std::cout << "No transactions recorded yet.\n";
+            cout << "No transactions recorded yet.\n";
             return;
         }
 
-        DListNode* current = head;
-        while (current != nullptr) {
-            std::cout << "[#" << current->data.id << "] "
-                << current->data.actionType << " | SKU: " << current->data.sku
-                << " (" << current->data.productName << ") | Qty Change: "
-                << current->data.quantityChange;
-            if (!current->data.details.empty()) {
-                std::cout << " | " << current->data.details;
-            }
-            std::cout << "\n";
-            current = current->next;
+        DListNode* ptr = head;
+        while (ptr != nullptr) {
+            printSingle(ptr);
+            ptr = ptr->next;
         }
     }
 
-    // عرض السجل عكسياً (من الأحدث للأقدم) باستخدام مؤشر prev - O(n)
+    // الرجوع من النهاية للبداية (الأحدث للأقدم)
     void printBackward() const {
         if (isEmpty()) {
-            std::cout << "No transactions recorded yet.\n";
+            cout << "No transactions recorded yet.\n";
             return;
         }
 
-        DListNode* current = tail;
-        while (current != nullptr) {
-            std::cout << "[#" << current->data.id << "] "
-                << current->data.actionType << " | SKU: " << current->data.sku
-                << " (" << current->data.productName << ") | Qty Change: "
-                << current->data.quantityChange;
-            if (!current->data.details.empty()) {
-                std::cout << " | " << current->data.details;
-            }
-            std::cout << "\n";
-            current = current->prev;
+        DListNode* ptr = tail;
+        while (ptr != nullptr) {
+            printSingle(ptr);
+            ptr = ptr->prev;
         }
     }
 
-    // عرض آخر N عمليات فقط (مفيد لمعاينة أحدث النشاطات بسرعة)
+    // طباعة آخر N عمليات فقط بدون المرور على باقي القائمة
     void printRecent(int count) const {
         if (isEmpty() || count <= 0) {
-            std::cout << "No recent transactions.\n";
+            cout << "No recent transactions.\n";
             return;
         }
 
-        DListNode* current = tail;
-        int printed = 0;
-        while (current != nullptr && printed < count) {
-            std::cout << "[#" << current->data.id << "] "
-                << current->data.actionType << " | SKU: " << current->data.sku
-                << " (" << current->data.productName << ") | Qty Change: "
-                << current->data.quantityChange << "\n";
-            current = current->prev;
-            printed++;
+        DListNode* ptr = tail;
+        int counter = 0;
+        while (ptr != nullptr && counter < count) {
+            printSingle(ptr);
+            ptr = ptr->prev;
+            counter++;
         }
     }
 
-    // استخراج كل السجلات في مصفوفة ديناميكية (مفيد للتصدير أو التقارير)
+    // حجز مصفوفة ديناميكية ونسخ السجلات فيها للتصدير
     Transaction* getAllTransactions(int& outCount) const {
         outCount = listSize;
-        if (listSize == 0) {
-            return nullptr;
+        if (listSize == 0) return nullptr;
+
+        Transaction* exportArr = new Transaction[listSize];
+        DListNode* ptr = head;
+        int index = 0;
+
+        while (ptr != nullptr) {
+            exportArr[index++] = ptr->data;
+            ptr = ptr->next;
         }
-
-        Transaction* arr = new Transaction[listSize];
-        DListNode* current = head;
-        int idx = 0;
-
-        while (current != nullptr) {
-            arr[idx++] = current->data;
-            current = current->next;
-        }
-        return arr;
+        return exportArr;
     }
 
-    int size() const {
-        return listSize;
-    }
+    int size() const { return listSize; }
 
-    bool isEmpty() const {
-        return listSize == 0;
-    }
+    bool isEmpty() const { return listSize == 0; }
 
+    // مسح كل العقد من الـ Heap لمنع تسريب الذاكرة (Memory Leak)
     void clear() {
-        DListNode* current = head;
-        while (current != nullptr) {
-            DListNode* temp = current;
-            current = current->next;
-            delete temp;
+        DListNode* ptr = head;
+        while (ptr != nullptr) {
+            DListNode* oldNode = ptr;
+            ptr = ptr->next;
+            delete oldNode;
         }
         head = tail = nullptr;
         listSize = 0;
