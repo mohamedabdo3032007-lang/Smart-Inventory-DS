@@ -8,12 +8,12 @@ private:
     int capacity;
     int heapSize;
 
-    // ÏæÇá ÍÓÇÈ ãæÇŞÚ ÇáÃÈ æÇáÃÈäÇÁ İí ÇáãÕİæİÉ
+    // ÇÒÇí ÇÌíÈ ãßÇä ÇáÇÈ æÇáÇÈäÇÁ İ ÇáãÕİæİÉ
     int parent(int i) const { return (i - 1) / 2; }
     int leftChild(int i) const { return (2 * i) + 1; }
     int rightChild(int i) const { return (2 * i) + 2; }
 
-    // ãÖÇÚİÉ ÍÌã ÇáãÕİæİÉ ÇáÏíäÇãíßíÉ ÊáŞÇÆíÇğ ÚäÏ ÇáÇãÊáÇÁ (ÈÏíá std::vector)
+    // İ ßá ãÑÉ ÈÖÇÚİ ÍÌã ÇáãÕİæİÉ æäãÓÍ ÇáŞÏíã æäÈÏÃ İ ÇáÌÏíÏ
     void resize() {
         int newCapacity = capacity * 2;
         Product* newArray = new Product[newCapacity];
@@ -35,7 +35,7 @@ private:
         }
     }
 
-    // ÅÚÇÏÉ ÊÑÊíÈ ÇáÚäÕÑ áÃÓİá ÈÚÏ ÇáÍĞİ Ãæ ÇáÊÚÏíá
+    // ÌæÇ ÇááæÈ ÈäÚãá swap İ Çá index ÈíÈŞí ãßÇä Çá parent æäßÑÑ 
     void heapifyDown(int index) {
         int smallest = index;
         int left = leftChild(index);
@@ -63,12 +63,11 @@ public:
         heapArray = new Product[capacity];
     }
 
-    // Destructor áÊÍÑíÑ ÇáĞÇßÑÉ æãäÚ Memory Leaks
     ~MinHeap() {
         delete[] heapArray;
     }
 
-    // ÅÖÇİÉ ãäÊÌ ÌÏíÏ ááÜ Heap - O(log n)
+    // ÈÖíİ ãäÊÌ ÌÏíÏ æÈÍØå İ ÇÎÑ ÇáãÕİæİÉ æÈŞÇÑä ÈÇááí ŞÈáå
     void insert(const Product& product) {
         if (heapSize == capacity) {
             resize();
@@ -78,7 +77,7 @@ public:
         heapSize++;
     }
 
-    // ÚÑÖ ÃŞá ãäÊÌ İí ÇáãÎÒæä ÈÏæä ÍĞİå - O(1)
+    // ÈÚÑÖ ÃŞá ãäÊÌ İí ÇáãÎÒæä ãä ÛíÑ ãÇ ÇãÓÍå Çæ åÑÌÚ ááŞãÉ
     Product peekMin() const {
         if (heapSize <= 0) {
             return Product();
@@ -86,7 +85,7 @@ public:
         return heapArray[0];
     }
 
-    // ÇÓÊÎÑÇÌ æÍĞİ ÃŞá ãäÊÌ İí ÇáãÎÒæä - O(log n)
+    // ÇÓÊÎÑÇÌ æÍĞİ ÃŞá ãäÊÌ İí ÇáãÎÒæä æÈÚÏíä ääŞá ÇÎÑ ÚäÕÑ ááŞãÉ æääŞÕ ÇáÍÌã
     Product extractMin() {
         if (heapSize <= 0) {
             return Product();
@@ -104,7 +103,7 @@ public:
         return root;
     }
 
-    // ÊÍÏíË ßãíÉ ãäÊÌ ãÚíä æÅÚÇÏÉ ÊÑÊíÈå İí ÇáÜ Heap - O(n) ááÈÍË + O(log n) ááÊÑÊíÈ
+    // ÈÍÏË ßãíÉ ãäÊÌ ãÚíä æÈÚíÏ ÊÑÊíÈå İ Çá Heap
     bool updateStock(const std::string& sku, int newQuantity) {
         for (int i = 0; i < heapSize; i++) {
             if (heapArray[i].sku == sku) {
@@ -123,7 +122,7 @@ public:
         return false;
     }
 
-    // ÍĞİ ãäÊÌ äåÇÆíÇğ ãä ÇáÜ Heap ÈÇÓÊÎÏÇã ÇáÜ SKU
+    // ÈÔíá ãäÊÌ ÈÇá sku æÇÑÊÈ Çá heap ãä ÌÏíÏ
     bool removeBySku(const std::string& sku) {
         for (int i = 0; i < heapSize; i++) {
             if (heapArray[i].sku == sku) {
@@ -138,7 +137,7 @@ public:
         }
         return false;
     }
-    // ÇÓÊÎÑÇÌ ßá ÇáãäÊÌÇÊ ÇáÊí æÕáÊ áÍÏ ÇáÎØÑ (quantity <= minThreshold) İí ãÕİæİÉ ÏíäÇãíßíÉ
+    // ÈÌãÚ ßá ÇáãäÊÌÇÊ Çááí ßãíÊåÇ æÕáÊ áÍÏ ÇáÎØÑ İí ãÕİæİÉ æÇÑÌÚåÇ
     Product* getLowStockAlerts(int& outAlertCount) const {
         outAlertCount = 0;
         for (int i = 0; i < heapSize; i++) {
