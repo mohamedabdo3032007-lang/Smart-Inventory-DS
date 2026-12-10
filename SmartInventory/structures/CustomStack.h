@@ -13,8 +13,8 @@ enum class ActionType {
 
 struct InventoryAction {
     ActionType type;        // ADD_PRODUCT, REMOVE_PRODUCT, UPDATE_PRODUCT
-    Product previousState; // حالة المنتج قبل تنفيذ العملية
-    Product newState;      // حالة المنتج بعد تنفيذ العملية
+    Product previousState; 
+    Product newState;     
 
     InventoryAction() : type(ActionType::ADD) {}
 
@@ -44,7 +44,7 @@ public:
         clear();
     }
 
-    // إضافة عملية جديدة إلى قمة المكدس - O(1)
+   
     void push(const InventoryAction& action) {
         StackNode* newNode = new StackNode(action);
         newNode->next = topNode;
@@ -52,7 +52,7 @@ public:
         stackSize++;
     }
 
-    // سحب وحذف آخر عملية من قمة المكدس - O(1)
+    
     bool pop(InventoryAction& outAction) {
         if (isEmpty()) {
             return false;
@@ -82,7 +82,7 @@ public:
         return stackSize;
     }
 
-    // تفريغ المكدس بالكامل (مفيد لتصفير redoStack عند تنفيذ عملية جديدة)
+    
     void clear() {
         while (topNode != nullptr) {
             StackNode* temp = topNode;
