@@ -125,6 +125,7 @@
   <ItemGroup>
     <ClInclude Include="MinHeap.h" />
     <ClInclude Include="models\Product.h" />
+    <ClInclude Include="structers\hach table.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
