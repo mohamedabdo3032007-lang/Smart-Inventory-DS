@@ -123,9 +123,14 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="core\FileManager.h" />
+    <ClInclude Include="core\InventoryManager.h" />
+    <ClInclude Include="core\MergeSort.h" />
     <ClInclude Include="MinHeap.h" />
     <ClInclude Include="models\Product.h" />
-    <ClInclude Include="structers\hach table.h" />
+    <ClInclude Include="structures\CustomStack.h" />
+    <ClInclude Include="structures\DoublyLinkedList.h" />
+    <ClInclude Include="structures\HashTable.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
