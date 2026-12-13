@@ -126,6 +126,7 @@
     <ClInclude Include="core\FileManager.h" />
     <ClInclude Include="core\InventoryManager.h" />
     <ClInclude Include="core\MergeSort.h" />
+    <ClInclude Include="httplib.h" />
     <ClInclude Include="MinHeap.h" />
     <ClInclude Include="models\Product.h" />
     <ClInclude Include="structures\CustomStack.h" />
